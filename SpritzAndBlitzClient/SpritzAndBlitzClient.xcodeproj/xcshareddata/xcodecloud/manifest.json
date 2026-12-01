@@ -1,0 +1,9 @@
+{
+  "id" : "438434f8-2eae-4bd2-88e5-fe09d83ee68c",
+  "targets" : [
+    {
+      "id" : "b6dbf708-e847-45d4-812a-74c010a12d70",
+      "name" : "SpritzAndBlitzClient"
+    }
+  ]
+}

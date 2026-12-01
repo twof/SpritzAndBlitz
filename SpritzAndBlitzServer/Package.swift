@@ -22,6 +22,9 @@ let package = Package(
         .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2"),
         // 🎲 Property-based / fuzz testing (tests only).
         .package(url: "https://github.com/doordash-oss/PropertyTestingKit.git", branch: "stableCompatibility"),
+        // PropertyTestingKit's swift-collections dependency makes Xcode drop the
+        // UnstableContainersPreview trait swift-async-algorithms needs. Re-enable it here.
+        .package(url: "https://github.com/apple/swift-collections.git", from: "1.6.0", traits: [.defaults, "UnstableContainersPreview"]),
     ],
     targets: [
         .executableTarget(
@@ -42,6 +45,7 @@ let package = Package(
                 .target(name: "SpritzAndBlitzServer"),
                 .product(name: "VaporTesting", package: "vapor"),
                 .product(name: "PropertyTestingKit", package: "PropertyTestingKit"),
+                .product(name: "DequeModule", package: "swift-collections"),
                 .product(name: "SpritzAndBlitzDTOs", package: "SpritzAndBlitzShared"),
                 .product(name: "Dependencies", package: "swift-dependencies"),
             ],
