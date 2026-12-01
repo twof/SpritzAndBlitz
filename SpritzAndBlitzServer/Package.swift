@@ -20,6 +20,8 @@ let package = Package(
         .package(path: "../SpritzAndBlitzShared"),
         // 💉 Dependency injection.
         .package(url: "https://github.com/pointfreeco/swift-dependencies.git", from: "1.17.2"),
+        // 🎲 Property-based / fuzz testing (tests only).
+        .package(url: "https://github.com/doordash-oss/PropertyTestingKit.git", branch: "stableCompatibility"),
     ],
     targets: [
         .executableTarget(
@@ -39,6 +41,7 @@ let package = Package(
             dependencies: [
                 .target(name: "SpritzAndBlitzServer"),
                 .product(name: "VaporTesting", package: "vapor"),
+                .product(name: "PropertyTestingKit", package: "PropertyTestingKit"),
                 .product(name: "SpritzAndBlitzDTOs", package: "SpritzAndBlitzShared"),
                 .product(name: "Dependencies", package: "swift-dependencies"),
             ],

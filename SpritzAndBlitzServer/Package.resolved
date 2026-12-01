@@ -1,5 +1,5 @@
 {
-  "originHash" : "69afb4a71982eb0c43f5be7ec6ef40b731efa1e768c6b6b96218952a1380022e",
+  "originHash" : "680c93e6bc8ed672fd7b9a0224a88f8f87fb27d4e5794a4a4a5ce5a44901c023",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -92,6 +92,15 @@
       }
     },
     {
+      "identity" : "propertytestingkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/doordash-oss/PropertyTestingKit",
+      "state" : {
+        "branch" : "stableCompatibility",
+        "revision" : "450ae06ee98700fe304e05a2d2b3763e52b86b06"
+      }
+    },
+    {
       "identity" : "routing-kit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/vapor/routing-kit.git",
@@ -159,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
-        "revision" : "72d749bf341b78851203066ab421869b783ec42a",
-        "version" : "1.1.0"
+        "revision" : "82440fa0a8b1c381a6d1e8e0fc7bbba53ec63204",
+        "version" : "1.1.1"
       }
     },
     {
@@ -380,12 +389,12 @@
       }
     },
     {
-      "identity" : "xctest-dynamic-overlay",
+      "identity" : "viewinspector",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/pointfreeco/xctest-dynamic-overlay",
+      "location" : "https://github.com/nalexn/ViewInspector",
       "state" : {
-        "revision" : "d9308ad679143c26a30dec52daefe82f54af2b82",
-        "version" : "1.13.1"
+        "revision" : "2dacb6e514be19379c605a5a11564d0f3fea89d9",
+        "version" : "0.10.5"
       }
     }
   ],

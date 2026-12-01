@@ -1,0 +1,9 @@
+# Build context is the repo root; only the server and shared package are needed.
+**/.build/
+**/.swiftpm/
+**/.DS_Store
+**/.env
+**/*.env
+.git/
+SpritzAndBlitzClient/
+SpritzAndBlitz.xcworkspace/

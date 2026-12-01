@@ -54,7 +54,7 @@ final class Match: Model, @unchecked Sendable {
         
         return totalScores.map { key, value in
             MatchDTO.UserMatchStatus(name: key, score: value)
-        }
+        }.sorted { $0.name > $1.name }
     }
     
     func roundNumber(database: any Database) async throws -> Int {

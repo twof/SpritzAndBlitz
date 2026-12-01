@@ -114,7 +114,7 @@ extension Match {
         let currentRoundScores = try await lastRound(database: database).map { round in
             round.scores.map { score in
                 MatchDTO.UserMatchStatus(name: score.user.name, score: score.score)
-            }
+            }.sorted { $0.name > $1.name }
         }
         let roundCount = try await roundNumber(database: database)
         
@@ -124,7 +124,7 @@ extension Match {
             currentRound: currentRoundScores ?? [],
             totals: scores,
             lastRound: lastCompletedRound?.scores
-                .map { MatchDTO.UserMatchStatus(name: $0.user.name, score: $0.score) },
+                .map { MatchDTO.UserMatchStatus(name: $0.user.name, score: $0.score) }.sorted { $0.name > $1.name },
             winner: scores.winner()
         )
     }

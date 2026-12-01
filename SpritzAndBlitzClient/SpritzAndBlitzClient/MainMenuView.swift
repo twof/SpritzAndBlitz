@@ -1,5 +1,6 @@
 import SwiftUI
 import SpritzAndBlitzDTOs
+import os
 
 struct MainMenuView: View {
     let authedClient: AuthedClient
@@ -57,9 +58,10 @@ struct MainMenuView: View {
         .task {
             Task {
                 do {
+                    logger.info("Fetching ongoing match")
                     self.ongoingMatch = try await checkOngoingMatch()
                 } catch  {
-                    print(error)
+                    logger.error("Fetching ongoing match failed: \(error, privacy: .public)")
                 }
             }
         }
@@ -78,7 +80,7 @@ struct MainMenuView: View {
     }
     
     func checkOngoingMatch() async throws -> MatchDTO? {
-        let data = try await authedClient.authedPost(API.url("match/current"))
+        let data = try await authedClient.authedGet(API.url("match/current"))
         return try? JSONDecoder().decode(MatchDTO.self, from: data)
     }
 }
@@ -99,7 +101,7 @@ extension MainMenuView {
     )
 }
 
-extension MatchDTO {
+nonisolated extension MatchDTO {
     static var mock: MatchDTO {
         .init(
             id: UUID(),

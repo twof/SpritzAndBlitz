@@ -6,11 +6,11 @@ public import Foundation
 
 public struct MatchDTO: Codable, Sendable, Equatable, Hashable {
     public let id: UUID
-    public let roundNumber: Int
-    public let currentRound: [UserMatchStatus]
-    public let totals: [UserMatchStatus]
-    public let lastRound: [UserMatchStatus]?
-    public let winner: UserMatchStatus?
+    public var roundNumber: Int
+    public var currentRound: [UserMatchStatus]
+    public var totals: [UserMatchStatus]
+    public var lastRound: [UserMatchStatus]?
+    public var winner: UserMatchStatus?
 
     public init(
         id: UUID,

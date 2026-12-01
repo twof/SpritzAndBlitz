@@ -1,18 +1,23 @@
 import SwiftUI
 import SpritzAndBlitzDTOs
 import Dependencies
+import os
 
 struct MatchView: View {
     let authedClient: AuthedClient
     let matchId: UUID
     @Binding var navPath: NavigationPath
     @State var state: State
+    @State var submitTask: Task<Void, Never>? = nil
     @State var task: Task<Void, Never>? = nil
     @State var status: MatchDTO?
     @ObservationIgnored
     @Dependency(\.postScoreClient) var postScoreClient
     @ObservationIgnored
     @Dependency(\.getMatchStatusClient) var getMatchStatusClient
+    let inspection = Inspection<Self>()
+    @ObservationIgnored
+    @Dependency(\.continuousClock) var clock
     
     let formatter: NumberFormatter = {
         let formatter = NumberFormatter()
@@ -55,6 +60,7 @@ struct MatchView: View {
             Spacer()
         }
         .padding(20)
+        .onReceive(inspection.notice) { inspection.visit(self, $0) }
         .navigationDestination(for: Destination.self) { destination in
             switch destination {
             case let .win(finalScore, winner):
@@ -69,38 +75,42 @@ struct MatchView: View {
                 Text("Score Board")
                     .font(.largeTitle)
                     .padding(.bottom, 15)
-                ForEach(status?.totals ?? []) { score in
+                ForEach(
+                    status?.totals.sorted { $0.name > $1.name } ?? []
+                ) { score in
                     Text("\(score.name): \(score.score)")
                 }
             }
-//            Spacer()
         }
         .task {
             self.task?.cancel()
             self.task = Task {
                 do {
                     while !Task.isCancelled {
-                        try await Task.sleep(for: .milliseconds(200))
+                        logger.debug("Fetching match status")
+                        try await clock.sleep(for: .milliseconds(200))
                         try Task.checkCancellation()
-                        print("got status")
+                        
                         self.status = try await getMatchStatusClient(authedClient, matchId)
                     }
                 } catch is CancellationError {}
                 catch {
-                    print(error)
+                    logger.error("Match status fetch error: \(error.localizedDescription, privacy: .public)")
                 }
             }
         }
         .onChange(of: status) { oldValue, newValue in
-            guard let status else { return }
+            guard let status = newValue else { return }
             if let winner = status.winner {
                 self.task?.cancel()
-                print("winner")
+                logger.debug("Winner")
                 self.navPath
                     .append(Destination.win(finalScore: status.totals, winner: winner))
             } else if !status.currentRound.contains(where: { $0.name == authedClient.playerName }) {
-                self.state = .scoring(score: 0, didBlitz: false)
+                logger.debug("Still playing")
+                self.state = .scoring(score: state.score, didBlitz: state.didBlitz)
             } else {
+                logger.debug("Waiting")
                 self.state = .waiting
             }
         }
@@ -136,16 +146,17 @@ struct MatchView: View {
             .padding()
             
             Button("Submit") {
-                self.task?.cancel()
-                self.task = Task {
+                self.submitTask?.cancel()
+                self.submitTask = Task {
                     do {
                         let scoreModel = RoundScoreDTO(score: score, didBlitz: didBlitz)
                         let matchDto = try await postScoreClient(authedClient, matchId, scoreModel)
                         self.status = matchDto
                         self.state = .waiting
-                    } catch is CancellationError {}
+                    }
+                    catch is CancellationError {}
                     catch {
-                        print("error")
+                        logger.error("Score submission error: \(error.localizedDescription, privacy: .public)")
                     }
                 }
             }
@@ -213,9 +224,23 @@ extension MatchView {
         case win(finalScore: [MatchDTO.UserMatchStatus], winner: MatchDTO.UserMatchStatus)
     }
     
-    enum State {
+    enum State: Equatable {
         case scoring(score: Int, didBlitz: Bool)
         case waiting
+        
+        var score: Int {
+            switch self {
+            case let .scoring(score, _): score
+            case .waiting: 0
+            }
+        }
+        
+        var didBlitz: Bool {
+            switch self {
+            case let .scoring(_, didBlitz): didBlitz
+            case .waiting: false
+            }
+        }
     }
 }
 

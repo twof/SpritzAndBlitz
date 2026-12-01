@@ -4,8 +4,7 @@ import SpritzAndBlitzDTOs
 import Foundation
 
 nonisolated extension DependencyValues {
-    @DependencyEntry
-    var getTokenIsValidClient: @Sendable (AuthedClient) async throws -> Bool = { authedClient in
+    @DependencyEntry(liveValue: { (authedClient: AuthedClient) in
         do {
             _ = try await authedClient
                 .authedGet(API.url("validate_token"))
@@ -13,5 +12,8 @@ nonisolated extension DependencyValues {
         } catch {
             return false
         }
-    }
+    })
+    var getTokenIsValidClient: @Sendable (AuthedClient) async throws -> Bool = unimplemented()
 }
+
+
